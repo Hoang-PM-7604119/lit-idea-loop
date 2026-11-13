@@ -21,14 +21,19 @@ Scripts shipped with `lit-idea-loop` (`skills/lit-idea-loop/scripts/`):
 
 ## Install on a machine
 
+The repo is private, so authenticate once per machine with the GitHub CLI
+(`brew install gh` on macOS), then clone and link:
+
 ```bash
-git clone git@github.com:Hoang-PM-7604119/lit-idea-loop.git ~/Coding/lit-idea-loop
+gh auth login -p https -w                # once per machine; also sets up git credentials
+gh repo clone Hoang-PM-7604119/lit-idea-loop ~/Coding/lit-idea-loop
 ~/Coding/lit-idea-loop/install.sh        # symlinks skills/* into ~/.claude/skills/
 pip install matplotlib numpy             # for the figure scripts
 ```
 
-Use the HTTPS URL (`https://github.com/Hoang-PM-7604119/lit-idea-loop.git`)
-on a machine without an SSH key on GitHub.
+Without `gh`, use `git clone https://github.com/Hoang-PM-7604119/lit-idea-loop.git`
+and a personal access token, or the SSH URL after adding the machine's key
+to GitHub.
 
 The skills are symlinked, not copied, so `git pull` updates them in place
 and an edit made under `~/.claude/skills/` lands in the repo. Commit and
