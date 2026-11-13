@@ -1,0 +1,61 @@
+{
+  "idea": "Per-cache error certificate for KV-cache merging",
+  "version": 3,
+  "target": {
+    "object": "the KV cache of one attention head of a decoder LLM, held on an edge device under a fixed slot budget m << n",
+    "beneficiary": "the designer of an on-device inference runtime who must bound output error before the next query is known",
+    "setting": "streaming input (video frames, sensor logs, long dialogue), query norm bounded by Q, merging near-duplicate keys into one slot with a count",
+    "out_of_scope": ["multi-layer error propagation (single-layer Lipschitz step only)", "task-level quality (accuracy, NLL) beyond the attention-output error", "models of 7B parameters and above (not measured)"]
+  },
+  "contribution_type": "new theory",
+  "contributions": [
+    {"id": "C1", "kind": "theory",
+     "statement": "For any query with norm at most Q, the attention-output error of count-weighted cluster merging is at most C = 2 tanh(d/2) rho_v + tanh^2(d/2) D_v with d = Q rho_k, computed from the cache itself.",
+     "new_against": ["Liberty 2605.05602", "Cohen 2609.06327", "Haverbeck 2607.01520"],
+     "difference": "uniform over queries and closed-form from per-cluster radii, where coresets use the global radius (e^rho) and Haverbeck bounds expected risk under a query distribution",
+     "steps": ["S4"], "metrics": ["M1", "M2"], "evidence_now": "synthetic", "status": "checked"},
+    {"id": "C2", "kind": "theory",
+     "statement": "Each term of C is tight within a factor 2 on an adversarial cache, so observed looseness is a property of the cache statistics, not of the proof.",
+     "new_against": ["Cohen 2609.06327"], "difference": "a matching lower-bound construction for the per-cluster bound",
+     "steps": ["S4"], "metrics": ["M2"], "evidence_now": "synthetic", "status": "checked"},
+    {"id": "C3", "kind": "theory",
+     "statement": "C is below a useful epsilon only when rho_k / kappa is at most about delta*/rho, i.e. cluster radius 0.02 to 1 percent of the global key radius; this is the regime of near-duplicate caches.",
+     "new_against": ["Haverbeck 2607.01520"], "difference": "a checkable scope condition that is consistent with their negative result and tells a device when the certificate is meaningful",
+     "steps": ["S5"], "metrics": ["M3"], "evidence_now": "real-data", "status": "refuted"},
+    {"id": "C4", "kind": "method",
+     "statement": "A one-pass streaming merger with O(m) memory keeps the certificate valid, at most 6x looser than offline k-center on synthetic caches.",
+     "new_against": ["KeepKV", "ToMe"], "difference": "the count-weighted merge is known; the tracked radius and the certificate during streaming are not",
+     "steps": ["S6"], "metrics": ["M4"], "evidence_now": "synthetic", "status": "narrowed"}
+  ],
+  "improvements": [
+    {"id": "I1", "dimension": "Stronger", "quantity": "certified upper bound on attention-output error, uniform over all queries with norm <= Q",
+     "baseline": "attention-coreset bound (grows as e^rho, rho = Q kappa; Cohen census rho >= 24 on all heads of 7-8B models)",
+     "from": "bound larger than the full cache for all measured heads", "to": "C finite and below epsilon whenever rho_k/kappa <= delta*/rho",
+     "condition": "near-duplicate caches (cluster radius 0.02-1 percent of global radius)", "metric": "M1", "contribution": "C1", "status": "checked-synthetic"},
+    {"id": "I2", "dimension": "Cheaper", "quantity": "memory to hold the certificate during streaming",
+     "baseline": "offline k-center over the full cache (O(n) memory)", "from": "O(n)", "to": "O(m), certificate at most 6x looser",
+     "condition": "single head, synthetic caches", "metric": "M4", "contribution": "C4", "status": "checked-synthetic"},
+    {"id": "I3", "dimension": "Higher", "quantity": "fraction of (layer, head) pairs on real caches whose rho_k/kappa passes the scope threshold",
+     "baseline": "needed <= 0.01 for the certificate to be meaningful", "from": "unknown", "to": "a non-empty set of heads on repetitive input",
+     "condition": "Qwen2.5-0.5B and SmolLM2-360M, post-RoPE keys, n = 2048", "metric": "M3", "contribution": "C3", "status": "refuted"}
+  ],
+  "metrics": [
+    {"id": "M1", "name": "certificate violation rate", "primary": true,
+     "definition": "fraction of (cache, query) pairs with ||o(q) - o_tilde(q)|| > C", "unit": "fraction", "direction": "lower",
+     "measured_on": "synthetic single-head caches (6000 random clusters) and real KV caches", "baselines": ["none: a certificate must have zero violations"],
+     "success_threshold": "0 violations", "experiment": "S0 (synthetic), E1 (real)"},
+    {"id": "M2", "name": "certificate tightness", "definition": "C divided by the largest error found by an adversarial optimiser over queries", "unit": "ratio", "direction": "lower",
+     "measured_on": "synthetic adversarial caches", "baselines": ["factor 2 (the lower-bound construction)"], "success_threshold": "<= 2 on the adversarial cache", "experiment": "S0"},
+    {"id": "M3", "name": "scope ratio rho_k / kappa", "definition": "largest k-center cluster radius divided by the global key radius after centering, per (layer, head)", "unit": "ratio", "direction": "lower",
+     "measured_on": "KV caches of Qwen2.5-0.5B-Instruct and SmolLM2-360M-Instruct, four input types, n = 2048", "baselines": ["threshold delta*/rho ~ 0.01"],
+     "success_threshold": "median <= 0.01 on at least one head on repetitive input (gate G1)", "experiment": "E1"},
+    {"id": "M4", "name": "streaming looseness", "definition": "certificate of the one-pass merger divided by the certificate of offline k-center at the same m", "unit": "ratio", "direction": "lower",
+     "measured_on": "synthetic single-head caches", "baselines": ["offline k-center"], "success_threshold": "<= 10", "experiment": "S0"}
+  ],
+  "history": [
+    {"round": 2, "critique": "F2", "change": "I1.to: value term tightened from 2 tanh(d) rho_v to 2 tanh(d/2) rho_v; C2 added with the adversarial construction"},
+    {"round": 2, "critique": "F1", "change": "C3 and I3 added: scope condition rho_k/kappa <= delta*/rho derived"},
+    {"round": 3, "critique": "F6", "change": "C4 narrowed: count-weighted merging marked known (ToMe, KeepKV); only the tracked radius and the streaming certificate are claimed"},
+    {"round": 4, "critique": "F11", "change": "C3 and I3 set to refuted: median rho_k/kappa 0.62-0.70 on real caches, 0 percent of heads pass gate G1"}
+  ]
+}
