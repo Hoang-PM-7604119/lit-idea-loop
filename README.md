@@ -16,8 +16,11 @@ Scripts shipped with `lit-idea-loop` (`skills/lit-idea-loop/scripts/`):
 | `check_gate.py` | Exit-gate check for one review round, with a one-point sensitivity test; reads the card |
 | `ledger.py` | Critique ledger: progress check per round and Markdown tables for the report |
 | `loop_figures.py` | Loop figures from the gate files, the ledger and the card (house style; importable `PALETTE`, `apply_publication_style`, `finalize_figure`) |
-| `example_contribution_card.json` | A filled card from a real run |
-| `example_make_figures.py`, `example_step_figures.py` | Worked examples for the idea-specific figures and the per-step figures |
+| `example_contribution_card.json` | An illustrative, domain-neutral card with placeholder citations |
+| `example_make_figures.py`, `example_step_figures.py` | Domain-neutral templates for the idea-specific figures and the per-step figures; copy into `<run>/figures/` and replace the placeholders |
+
+The skills are domain-independent: they carry no content from any earlier
+research project, and work for any field with a paper set.
 
 ## Install on a machine
 

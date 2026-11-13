@@ -14,7 +14,7 @@ File: <run_dir>/contribution_card.json
   "idea": "short name of the idea",
   "version": 3,                       (the version of 03_formal.md it describes)
   "target": {
-    "object": "what the idea acts on, e.g. the KV cache of one attention head of a decoder LLM",
+    "object": "what the idea acts on, e.g. the estimator of one scalar quantity from n noisy measurements",
     "beneficiary": "who needs it, e.g. the designer of an on-device inference runtime",
     "setting": "the regime in which the claims hold, e.g. streaming input, fixed memory budget m << n",
     "out_of_scope": ["what the idea does not promise"]

@@ -50,7 +50,7 @@ evaluator says that only experiments can lift the score.
 
 | Stage | Component | Role |
 |---|---|---|
-| 1 | `deep-research` (optional), or the user's existing `key-papers/` | Corpus and literature map |
+| 1 | `deep-research` (optional), or the user's own paper folder | Corpus and literature map |
 | 2 | `gap-ideation` | Candidate directions with sharp gaps and criteria |
 | 2b | (this skill) | Motivation chain, idea box, formal steps, sanity check: `03_formal.md` |
 | 2c | `check_card.py` (in `scripts/`) | Contribution card: validates it, prints its report tables, checks that high scores are claimed |
@@ -74,7 +74,7 @@ unchanged.
 Ask only what is needed to set the run up. Do not ask about things already in the files.
 
 - Research questions, constraints (compute, data, hours per week), target venue tier.
-- Paper set path, for example `ideaforge-results/key-papers/A_poisoning-adaptive-learners/`.
+- Paper set path: a folder with one entry per paper (title and abstract at least), or a topic for `deep-research`.
 - Optional: `EVALUATOR` path, `MAX_ITER` (default 4).
 
 Create the run folder:
@@ -121,9 +121,9 @@ iteration 1 that has the sharpest gap, not the most features.
 ## Stage 2b: state the motivation and formalise the idea (before any scoring)
 
 Do this for the chosen candidate and write it to `03_formal.md`. The loop
-scores this document, not a verbal sketch. A first run of this workflow
-scored a verbal claim for three rounds; writing it as equations then exposed
-two errors in one pass. Formalise first.
+scores this document, not a verbal sketch. A verbal claim can survive
+several rounds of scoring with errors that writing it as equations exposes
+at once. Formalise first.
 
 **1. Motivation chain: four sentences, one each.**
 Need (who needs what, and why now) → Obstacle (what stops them today) →
@@ -162,15 +162,15 @@ and goes into the report.
 
 Write `contribution_card.json` (format and validator in
 `scripts/check_card.py`; a filled example from a real run is in
-`scripts/example_contribution_card.json`). Earlier runs of this workflow
-produced reports in which a reader could not say, after the idea box, what
-exactly was being contributed, what quantity would get better and against
-what, or how success would be measured. The card exists so that these are
+`scripts/example_contribution_card.json`, an illustrative template with placeholder citations). Without it, a report can leave
+the reader unable to say, after the idea box, what exactly is being
+contributed, what quantity gets better and against what,
+or how success will be measured. The card exists so that these are
 written once, checked by a script, and copied into the report unchanged.
 
 **Target.** Three sentences and a list:
-- *Object*: the thing the idea acts on (a KV cache of one attention head, a
-  flow-level NIDS classifier, a federated client's update). Name the unit.
+- *Object*: the thing the idea acts on (a model component, a dataset, an
+  algorithm's state, a protocol, a population). Name the unit.
 - *Beneficiary*: who needs the result and what decision it changes for them.
 - *Setting*: the regime in which the claims hold (input type, budget,
   adversary, scale). A claim with no setting is a claim about everything.
@@ -251,7 +251,7 @@ A round is a review round as in peer review: the evaluator writes critiques,
 the author answers each one and changes the idea, the evaluator checks each
 answer. The **critique ledger** (`critique_ledger.json`, format in
 `scripts/ledger.py`) carries every critique from the round it is raised to
-the round it is closed. Earlier runs of this workflow moved the score by
+the round it is closed. Without it, a loop can raise the score by
 rewording; the ledger exists to stop that.
 
 Repeat for `iter = 1 .. MAX_ITER`.
@@ -504,7 +504,7 @@ evidence level, so the reader knows at once what stands]
  the same order and words as the card, each with the quantity it improves
  and the baseline]                                              Figure 1
 
-## 2. Background and threat model (or problem setting)
+## 2. Background and problem setting (threat model for security work)
 [the target from the card: the object, the beneficiary, the setting; the
  adversary or the constraint; what is NOT promised (out of scope)]
 

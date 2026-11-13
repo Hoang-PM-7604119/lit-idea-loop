@@ -29,11 +29,11 @@ Do not use it for: writing paper prose (`paper-writer`), a full survey
 ## Inputs
 
 1. **Paper set**: 5-7 papers per cluster works best. Each paper needs a
-   title and an abstract. Folders such as `key-papers/<group>/` with an
-   `abstract.md` per paper are the expected format.
+   title and an abstract. A folder per cluster with one
+   `abstract.md` (or a title and abstract) per paper is the expected format.
 2. **Brief** (optional but strongly preferred): research questions and
-   constraints. Example: `analysis/00-research-brief.md` with RQ1-RQ3 and
-   "one researcher, one 12 GB GPU". Constraints filter proposals in Step 5.
+   constraints. Example: a brief with two or three research questions and
+   a resource limit such as "one researcher, one GPU". Constraints filter proposals in Step 5.
 3. **Mode**:
    - *Gap-discovery* (default): find directions no single paper addresses.
    - *Validation*: test whether a given idea is already covered by the set.
