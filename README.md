@@ -1,6 +1,6 @@
 # lit-idea-loop
 
-Claude Code skills that take a set of papers to a research idea that has
+Claude Code skills (the workflow plus every skill it calls) that take a set of papers to a research idea that has
 survived an evaluate-improve loop, and write a paper-style report of it.
 
 | Skill | What it does |
@@ -39,15 +39,18 @@ The skills are symlinked, not copied, so `git pull` updates them in place
 and an edit made under `~/.claude/skills/` lands in the repo. Commit and
 push from any machine; pull on the others.
 
-## Other skills the loop calls
+## Bundled dependency skills
 
-These are not in this repo. Install them separately or the loop says so in
-its report and falls back where it can:
+The loop calls these skills; they are bundled here so one clone gives a
+working setup. They are third-party work, kept unchanged under their own
+licenses, for personal use in this private repo.
 
-- `idea-evaluator` (default evaluator; the advisor-and-reviewer persona)
-- `scientific-figure-making` (figure house style)
-- `deep-research` (optional, when only a topic is given)
-- `research-paper-writing` (optional, paragraph flow of the report)
+| Skill | Role in the loop | Source and license |
+|---|---|---|
+| `skills/idea-evaluator` | Default evaluator (advisor and reviewer persona) | CC-BY-4.0, per its SKILL.md |
+| `skills/deep-research` | Optional survey when only a topic is given | CC-BY-NC-SA-4.0, per its SKILL.md |
+| `skills/scientific-figure-making` | Figure house style | Built on [figures4papers](https://github.com/ChenLiu-1996/figures4papers) by Chen Liu |
+| `skills/research-paper-writing` | Optional paragraph flow of the report | [Master-cai/Research-Paper-Writing-Skills](https://github.com/Master-cai/Research-Paper-Writing-Skills), MIT (LICENSE in the folder) |
 
 ## Use
 
